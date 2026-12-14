@@ -19,6 +19,66 @@ EXPOSE 3000
 CMD ["node", "server.js"]
 `;
 
+export const DOCKERFILE_EXAMPLES = {
+  node: EXAMPLE_DOCKERFILE,
+  python: `FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+EXPOSE 8000
+CMD ["python", "app.py"]
+`,
+  go: `FROM golang:1.24-alpine AS builder
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=0 go build -o /out/app .
+
+FROM scratch
+COPY --from=builder /out/app /app
+ENTRYPOINT ["/app"]
+`,
+  rust: `# Replace my-app with the binary name from Cargo.toml
+FROM rust:1.86-slim AS builder
+WORKDIR /app
+COPY . .
+RUN cargo build --release
+
+FROM debian:bookworm-slim
+WORKDIR /app
+COPY --from=builder /app/target/release/my-app ./my-app
+CMD ["./my-app"]
+`,
+  java: `FROM maven:3.9-eclipse-temurin-21 AS builder
+WORKDIR /app
+COPY pom.xml ./
+RUN mvn -B dependency:go-offline
+COPY src ./src
+RUN mvn -B package -DskipTests
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=builder /app/target/*.jar ./app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+`,
+  csharp: `FROM mcr.microsoft.com/dotnet/sdk:10.0 AS builder
+WORKDIR /src
+COPY *.csproj ./
+RUN dotnet restore
+COPY . .
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=builder /app/publish ./
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "App.dll"]
+`,
+} as const;
+
 export type Instruction = {
   id: string;
   /** Position across the whole file. */

@@ -7,10 +7,12 @@ import Prism from "prismjs";
 import "prismjs/components/prism-docker";
 import { cn } from "@/lib/cn";
 import { DockerLogo } from "@/components/docker/DockerLogo";
+import { LanguageLogo } from "@/components/docker/LanguageLogo";
 import {
   AlignLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   FileCode2,
   Loader2,
   Trash2,
@@ -18,10 +20,16 @@ import {
 } from "lucide-react";
 import {
   analyzeDockerfile,
+  DOCKERFILE_EXAMPLES,
   DOCKER_DRAFT_KEY,
-  EXAMPLE_DOCKERFILE,
   formatDockerfile,
 } from "@/lib/dockerfile";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 export function DockerInput() {
   const router = useRouter();
@@ -59,6 +67,13 @@ export function DockerInput() {
 
   const focusEditor = () => {
     editorRef.current?.querySelector("textarea")?.focus();
+  };
+
+  const loadExample = (language: keyof typeof DOCKERFILE_EXAMPLES) => {
+    setValue(DOCKERFILE_EXAMPLES[language]);
+    setError(null);
+    setFormatted(false);
+    focusEditor();
   };
 
   const format = () => {
@@ -109,18 +124,57 @@ export function DockerInput() {
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                setValue(EXAMPLE_DOCKERFILE);
-                setError(null);
-                focusEditor();
-              }}
-              className="text-muted-foreground hover:border-border hover:text-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium transition-colors"
-            >
-              <FileCode2 className="size-3.5" strokeWidth={1.75} />
-              Example
-            </button>
+            <DropdownMenu>
+              <DropdownMenuTrigger className="text-muted-foreground hover:border-border hover:text-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium transition-colors">
+                <FileCode2 className="size-3.5" strokeWidth={1.75} />
+                Example
+                <ChevronDown className="size-3" strokeWidth={1.75} />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-36">
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("node")}
+                >
+                  Node
+                  <LanguageLogo language="node" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("python")}
+                >
+                  Python
+                  <LanguageLogo language="python" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("go")}
+                >
+                  Go
+                  <LanguageLogo language="go" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("rust")}
+                >
+                  Rust
+                  <LanguageLogo language="rust" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("java")}
+                >
+                  Java
+                  <LanguageLogo language="java" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("csharp")}
+                >
+                  C#
+                  <LanguageLogo language="csharp" />
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
             <button
               type="button"
               onClick={format}
