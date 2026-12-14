@@ -39,9 +39,6 @@ export default function DockerVisualizePage() {
 
       <main className="relative mx-auto max-w-7xl px-5 pb-28 sm:px-8 lg:px-10">
         <div className="border-border/60 border-b py-10 sm:py-12">
-          <p className="font-mono text-[10px] tracking-[0.22em] text-[#008FE2] uppercase">
-            <span className="text-foreground/20">{"//"}</span> docker build, x-rayed
-          </p>
           <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
             Build, layer by layer.
           </h1>
