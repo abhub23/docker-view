@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  --code-plain: #2b2b2b;
+  --code-keyword: #0b6bcb;
+  --code-string: #0d7a45;
+  --code-comment: #8a8a8a;
+  --code-variable: #8250df;
+  --code-property: #9a6700;
+  --code-punctuation: #9a9a9a;
+}
+
+.dark {
+  --background: #14120b;
+  --foreground: #f6f2e6;
+  --card: #1c1912;
+  --card-foreground: #f6f2e6;
+  --popover: #1c1912;
+  --popover-foreground: #f6f2e6;
+  --primary: #f6f2e6;
+  --primary-foreground: #1c1912;
+  --secondary: #29251a;
+  --secondary-foreground: #f6f2e6;
+  --muted: #29251a;
+  --muted-foreground: #a9a394;
+  --accent: #2d281c;
+  --accent-foreground: #f6f2e6;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.96 0.02 90 / 12%);
+  --input: oklch(0.96 0.02 90 / 16%);
+  --ring: #6e6758;
+
+  --code-plain: #e9e3d3;
+  --code-keyword: #74b9ff;
+  --code-string: #9fd08c;
+  --code-comment: #837b69;
+  --code-variable: #e0a3ff;
+  --code-property: #f0c674;
+  --code-punctuation: #8d8574;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}
+
+/* Dockerfile editor (react-simple-code-editor + Prism) */
+.docker-editor-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.docker-gutter {
+  background: color-mix(in oklab, var(--muted) 45%, var(--card));
+}
+
+.docker-editor {
+  width: max-content;
+  min-width: 100%;
+  min-height: 288px;
+  overflow: visible !important;
+  color: var(--code-plain);
+}
+
+.docker-editor pre,
+.docker-editor textarea {
+  white-space: pre !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-variant-ligatures: none;
+  tab-size: 2;
+}
+
+.docker-editor-input {
+  min-height: 288px;
+  outline: none !important;
+  caret-color: var(--code-keyword);
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.docker-editor-input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 0.35;
+  -webkit-text-fill-color: var(--muted-foreground);
+}
+
+.docker-editor .token.instruction {
+  color: var(--code-plain);
+}
+
+.docker-editor .token.keyword {
+  color: var(--code-keyword);
+  font-weight: 600;
+}
+
+.docker-editor .token.string {
+  color: var(--code-string);
+}
+
+.docker-editor .token.comment {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.docker-editor .token.variable {
+  color: var(--code-variable);
+}
+
+.docker-editor .token.property {
+  color: var(--code-property);
+}
+
+.docker-editor .token.operator,
+.docker-editor .token.punctuation {
+  color: var(--code-punctuation);
+}
+
+.docker-editor ::selection {
+  background: color-mix(in oklab, var(--code-keyword) 24%, transparent);
+}
