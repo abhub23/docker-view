@@ -11,8 +11,8 @@ import {
   AlignLeft,
   ArrowRight,
   Check,
+  FileCode2,
   Loader2,
-  Sparkles,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
@@ -118,7 +118,7 @@ export function DockerInput() {
               }}
               className="text-muted-foreground hover:border-border hover:text-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium transition-colors"
             >
-              <Sparkles className="size-3.5" strokeWidth={1.75} />
+              <FileCode2 className="size-3.5" strokeWidth={1.75} />
               Example
             </button>
             <button
