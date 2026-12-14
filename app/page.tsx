@@ -37,7 +37,7 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Paste a Dockerfile.
             <br />
-            <span className="text-muted-foreground/55">Watch it build.</span>
+            <span>Watch it build.</span>
           </h1>
 
           <p className="text-muted-foreground mx-auto mt-4 max-w-xl text-[14px] leading-relaxed sm:text-[15px]">

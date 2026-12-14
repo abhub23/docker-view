@@ -90,7 +90,7 @@ export function DockerInput() {
     } catch {
       // Navigation still works for this tab even if storage is unavailable.
     }
-    router.push("/docker/visualize");
+    router.push("/visualize");
   };
 
   return (
@@ -216,9 +216,6 @@ export function DockerInput() {
               {summary.instructions}{" "}
               {summary.instructions === 1 ? "instruction" : "instructions"} · {summary.stages}{" "}
               {summary.stages === 1 ? "stage" : "stages"}
-            </span>
-            <span className="text-muted-foreground/25 hidden font-mono text-[10.5px] sm:inline">
-              stays in your browser
             </span>
           </div>
 
