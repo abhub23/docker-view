@@ -98,7 +98,7 @@ export function DockerVisualizer() {
         </Link>
         <p className="text-muted-foreground/45 mt-3 font-mono text-[10.5px]">
           or{" "}
-          <Link href="/visualize?demo=1" className="text-[#008FE2] hover:underline">
+          <Link href="/view?demo=1" className="text-[#008FE2] hover:underline">
             see an example build
           </Link>
         </p>

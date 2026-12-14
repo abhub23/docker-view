@@ -142,7 +142,7 @@ export function DockerInput() {
     } catch {
       // Navigation still works for this tab even if storage is unavailable.
     }
-    router.push("/visualize");
+    router.push("/view");
   };
 
   return (

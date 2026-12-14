@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     "A step-by-step look at your Dockerfile: stages, layers, filesystem changes and the final runtime image.",
 };
 
-export default function DockerVisualizePage() {
+export default function DockerViewPage() {
   return (
     <div className="bg-background relative min-h-dvh overflow-hidden">
       <header className="border-border/60 relative border-b">
