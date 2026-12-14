@@ -222,7 +222,7 @@ export function DockerInput() {
           <button
             type="submit"
             disabled={submitting}
-            className="group inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#008FE2] px-5 text-[13px] font-semibold text-white shadow-[0_10px_30px_-12px_rgba(0,143,226,0.8)] transition-all hover:-translate-y-px hover:bg-[#007fc9] disabled:cursor-not-allowed disabled:opacity-70"
+            className="group inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#008FE2] px-5 text-[13px] font-semibold text-white transition-all hover:-translate-y-px hover:bg-[#007fc9] disabled:cursor-not-allowed disabled:opacity-70"
           >
             Visualize
             {submitting ? (
