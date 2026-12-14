@@ -79,6 +79,90 @@ ENTRYPOINT ["dotnet", "App.dll"]
 `,
 } as const;
 
+export const DOCKERFILE_FILENAME_PATTERN =
+  /^(Dockerfile|[a-zA-Z0-9_-]+\.Dockerfile|Dockerfile\.[a-zA-Z0-9_-]+)$/i;
+const VALID_FROM_INSTRUCTION =
+  /^FROM\s+(?:--platform(?:=\S+|\s+\S+)\s+)?(?!-)\S+(?:\s+AS\s+[A-Za-z0-9_][A-Za-z0-9_.-]*)?$/i;
+const BINARY_CONTROL_CHARACTERS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
+
+export type DockerfileUploadResult =
+  | { ok: true; filename: string; text: string }
+  | { ok: false; errors: string[] };
+
+export function validateDockerfileFilename(filename: string): string | null {
+  if (DOCKERFILE_FILENAME_PATTERN.test(filename)) return null;
+
+  const quoted = JSON.stringify(filename || "");
+  if (/[/\\]/.test(filename) || filename.includes("..")) {
+    return `${quoted} isn't a valid Dockerfile name. File names can't contain path separators or "..".`;
+  }
+  if (/\s/.test(filename)) {
+    return `${quoted} isn't a valid Dockerfile name. File names can't contain spaces.`;
+  }
+  if (filename.startsWith(".") || filename.endsWith(".")) {
+    return `${quoted} isn't a valid Dockerfile name. File names can't start or end with a dot.`;
+  }
+
+  return `${quoted} isn't a valid Dockerfile name. Use Dockerfile, <name>.Dockerfile, or Dockerfile.<name> with letters, numbers, underscores, or hyphens.`;
+}
+
+export function validateDockerfileContent(source: string): string | null {
+  if (!source.trim()) {
+    return "The Dockerfile is empty.";
+  }
+
+  if (BINARY_CONTROL_CHARACTERS.test(source)) {
+    return "The file contains binary data. Upload a UTF-8 plain-text Dockerfile.";
+  }
+
+  const hasValidFrom = readLogicalLines(source).some(({ text }) =>
+    VALID_FROM_INSTRUCTION.test(text)
+  );
+  if (!hasValidFrom) {
+    return "The Dockerfile needs at least one valid FROM instruction, such as FROM alpine:3.20.";
+  }
+
+  return null;
+}
+
+/**
+ * Validates an uploaded Dockerfile end to end: the filename must match the
+ * supported patterns, the bytes must decode as UTF-8 plain text, and the
+ * content must contain a valid FROM instruction. All failures are collected
+ * so the caller can show every problem at once.
+ */
+export async function validateDockerfileUpload(file: File): Promise<DockerfileUploadResult> {
+  const errors: string[] = [];
+  const filenameError = validateDockerfileFilename(file.name);
+  if (filenameError) errors.push(filenameError);
+
+  let bytes: ArrayBuffer;
+  try {
+    bytes = await file.arrayBuffer();
+  } catch {
+    return { ok: false, errors: [...errors, "The selected file could not be read."] };
+  }
+
+  let text: string | null = null;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    errors.push("The file isn't valid UTF-8 text. Upload a plain-text Dockerfile.");
+  }
+
+  if (text !== null) {
+    const contentError = validateDockerfileContent(text);
+    if (contentError) errors.push(contentError);
+  }
+
+  if (errors.length > 0 || text === null) {
+    return { ok: false, errors };
+  }
+
+  return { ok: true, filename: file.name, text };
+}
+
+
 export type Instruction = {
   id: string;
   /** Position across the whole file. */

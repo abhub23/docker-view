@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Editor from "react-simple-code-editor";
 import Prism from "prismjs";
@@ -17,12 +17,14 @@ import {
   Loader2,
   Trash2,
   TriangleAlert,
+  Upload,
 } from "lucide-react";
 import {
   analyzeDockerfile,
   DOCKERFILE_EXAMPLES,
   DOCKER_DRAFT_KEY,
   formatDockerfile,
+  validateDockerfileUpload,
 } from "@/lib/dockerfile";
 import {
   DropdownMenu,
@@ -37,7 +39,9 @@ export function DockerInput() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formatted, setFormatted] = useState(false);
+  const [fileName, setFileName] = useState<string | null>(null);
   const editorRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const formatTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -71,9 +75,42 @@ export function DockerInput() {
 
   const loadExample = (language: keyof typeof DOCKERFILE_EXAMPLES) => {
     setValue(DOCKERFILE_EXAMPLES[language]);
+    setFileName(null);
     setError(null);
     setFormatted(false);
     focusEditor();
+  };
+
+  const loadUploadedDockerfile = async (file: File) => {
+    const result = await validateDockerfileUpload(file);
+
+    if (!result.ok) {
+      setError(result.errors.join("\n"));
+      focusEditor();
+      return;
+    }
+
+    setValue(result.text);
+    setFileName(result.filename);
+    setError(null);
+    setFormatted(false);
+    focusEditor();
+  };
+
+  const openDockerfilePicker = () => {
+    const input = fileInputRef.current;
+    if (!input) return;
+
+    input.value = "";
+    input.click();
+  };
+
+  const handleDockerfileUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+
+    if (file) await loadUploadedDockerfile(file);
   };
 
   const format = () => {
@@ -121,9 +158,32 @@ export function DockerInput() {
           <div className="flex min-w-0 items-center gap-2.5">
             <DockerLogo />
             <span className="font-mono text-[11.5px] font-medium">Dockerfile</span>
+            <span className="text-muted-foreground/30 hidden font-mono text-[10.5px] sm:inline">
+              /
+            </span>
+            <span className="text-muted-foreground/45 hidden max-w-40 truncate font-mono text-[10.5px] sm:inline">
+              {fileName ?? "untitled"}
+            </span>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            <input
+              ref={fileInputRef}
+              id="dockerfile-upload"
+              type="file"
+              className="hidden"
+              onChange={handleDockerfileUpload}
+            />
+            <button
+              type="button"
+              aria-label="Upload a Dockerfile"
+              title="Upload a Dockerfile"
+              onClick={() => void openDockerfilePicker()}
+              className="text-muted-foreground hover:border-border hover:text-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium transition-colors"
+            >
+              <Upload className="size-3.5" strokeWidth={1.75} />
+              <span className="hidden sm:inline">Upload</span>
+            </button>
             <DropdownMenu>
               <DropdownMenuTrigger className="text-muted-foreground hover:border-border hover:text-foreground inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-[11.5px] font-medium transition-colors">
                 <FileCode2 className="size-3.5" strokeWidth={1.75} />
@@ -197,6 +257,7 @@ export function DockerInput() {
               type="button"
               onClick={() => {
                 setValue("");
+                setFileName(null);
                 setError(null);
                 focusEditor();
               }}
@@ -289,8 +350,11 @@ export function DockerInput() {
       </form>
 
       {error ? (
-        <p className="mt-3 flex items-center gap-2 text-[12.5px] text-red-500" aria-live="polite">
-          <TriangleAlert className="size-3.5 shrink-0" strokeWidth={1.9} />
+        <p
+          className="mt-3 flex items-start gap-2 text-[12.5px] whitespace-pre-line text-red-500"
+          aria-live="polite"
+        >
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.9} />
           {error}
         </p>
       ) : (
