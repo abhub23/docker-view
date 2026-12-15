@@ -243,7 +243,7 @@ export function DockerVisualizer() {
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         {step && (
           <NowCard
             step={step}
