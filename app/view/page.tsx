@@ -38,19 +38,7 @@ export default function DockerViewPage() {
       </header>
 
       <main className="relative mx-auto max-w-7xl px-5 pb-28 sm:px-8 lg:px-10">
-        <div className="border-border/60 border-b py-10 sm:py-12">
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-            Build, layer by layer.
-          </h1>
-          <p className="text-muted-foreground mt-3 max-w-2xl text-[14px] leading-relaxed sm:text-[15px]">
-            Press play to walk the build. Every instruction adds a layer, mutates the image config,
-            or does both — the stack on the right is what actually ships.
-          </p>
-        </div>
-
-        <div className="mt-5 sm:mt-7">
-          <DockerVisualizer />
-        </div>
+        <DockerVisualizer />
       </main>
     </div>
   );

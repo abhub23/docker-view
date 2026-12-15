@@ -72,36 +72,42 @@ export function DockerVisualizer() {
 
   if (source === null) {
     return (
-      <div className="flex min-h-[420px] items-center justify-center">
-        <Loader2 className="text-muted-foreground/50 size-5 animate-spin" />
+      <div>
+        <BuildIntro />
+        <div className="flex min-h-105 items-center justify-center">
+          <Loader2 className="text-muted-foreground/50 size-5 animate-spin" />
+        </div>
       </div>
     );
   }
 
   if (!model || model.empty || !source.trim()) {
     return (
-      <div className="border-border/60 bg-card mx-auto mt-10 max-w-lg rounded-2xl border px-6 py-12 text-center">
-        <span className="mx-auto flex size-11 items-center justify-center rounded-xl border border-[#008FE2]/25 bg-[#008FE2]/10">
-          <FileCode2 className="size-5 text-[#008FE2]" strokeWidth={1.75} />
-        </span>
-        <h2 className="mt-4 text-[17px] font-semibold">No Dockerfile to build</h2>
-        <p className="text-muted-foreground mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed">
-          Head back to the editor, paste a Dockerfile and press enter. Everything is parsed locally
-          in this tab.
-        </p>
-        <Link
-          href="/"
-          className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-[#008FE2] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#007fc9]"
-        >
-          Open the editor
-          <ChevronRight className="size-3.5" strokeWidth={2} />
-        </Link>
-        <p className="text-muted-foreground/45 mt-3 font-mono text-[10.5px]">
-          or{" "}
-          <Link href="/view?demo=1" className="text-[#008FE2] hover:underline">
-            see an example build
+      <div>
+        <BuildIntro />
+        <div className="border-border/60 bg-card mx-auto mt-10 max-w-lg rounded-2xl border px-6 py-12 text-center">
+          <span className="mx-auto flex size-11 items-center justify-center rounded-xl border border-[#008FE2]/25 bg-[#008FE2]/10">
+            <FileCode2 className="size-5 text-[#008FE2]" strokeWidth={1.75} />
+          </span>
+          <h2 className="mt-4 text-[17px] font-semibold">No Dockerfile to build</h2>
+          <p className="text-muted-foreground mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed">
+            Head back to the editor, paste a Dockerfile and press enter. Everything is parsed locally
+            in this tab.
+          </p>
+          <Link
+            href="/"
+            className="mt-5 inline-flex h-9 items-center gap-2 rounded-lg bg-[#008FE2] px-4 text-[12.5px] font-semibold text-white transition-colors hover:bg-[#007fc9]"
+          >
+            Open the editor
+            <ChevronRight className="size-3.5" strokeWidth={2} />
           </Link>
-        </p>
+          <p className="text-muted-foreground/45 mt-3 font-mono text-[10.5px]">
+            or{" "}
+            <Link href="/view?demo=1" className="text-[#008FE2] hover:underline">
+              see an example build
+            </Link>
+          </p>
+        </div>
       </div>
     );
   }
@@ -117,7 +123,7 @@ export function DockerVisualizer() {
 
   return (
     <div>
-      <StatsStrip model={model} />
+      <BuildIntro model={model} />
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,248px)_minmax(0,1fr)_minmax(0,318px)] xl:items-start">
         <StageRail stages={model.stages} activeIndex={activeStageIndex} onSelect={jumpToStage} />
@@ -175,50 +181,71 @@ export function DockerVisualizer() {
   );
 }
 
-function StatsStrip({ model }: { model: DockerfileModel }) {
+function BuildIntro({ model }: { model?: DockerfileModel }) {
   const items = [
-    {
-      label: "Stages",
-      value: String(model.stats.stages),
-      hint: model.stats.multistage ? "multi-stage build" : "single stage",
-      icon: Layers,
-    },
-    {
-      label: "Instructions",
-      value: String(model.stats.instructions),
-      hint: "parsed build steps",
-      icon: Terminal,
-    },
-    {
-      label: "Layers",
-      value: String(model.stats.layers),
-      hint: "in the final stage",
-      icon: CircleDot,
-    },
-    {
-      label: "Est. image",
-      value: formatSize(model.stats.sizeMb),
-      hint: model.stats.base,
-      icon: Container,
-    },
+    ...(model
+      ? [
+          {
+            label: "Stages",
+            value: String(model.stats.stages),
+            hint: model.stats.multistage ? "multi-stage build" : "single stage",
+            icon: Layers,
+          },
+          {
+            label: "Instructions",
+            value: String(model.stats.instructions),
+            hint: "parsed build steps",
+            icon: Terminal,
+          },
+          {
+            label: "Layers",
+            value: String(model.stats.layers),
+            hint: "in the final stage",
+            icon: CircleDot,
+          },
+          {
+            label: "Est. image",
+            value: formatSize(model.stats.sizeMb),
+            hint: model.stats.base,
+            icon: Container,
+          },
+        ]
+      : []),
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-      {items.map(({ label, value, hint, icon: Icon }) => (
-        <div key={label} className="border-border/60 bg-card rounded-xl border px-4 py-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-muted-foreground/60 font-mono text-[9.5px] tracking-[0.14em] uppercase">
-              {label}
-            </p>
-            <Icon className="text-muted-foreground/25 size-3.5" strokeWidth={1.75} />
-          </div>
-          <p className="mt-1.5 truncate text-[19px] font-semibold tracking-tight tabular-nums">
-            {value}
-          </p>
-          <p className="text-muted-foreground/45 mt-0.5 truncate font-mono text-[10px]">{hint}</p>
-        </div>
-      ))}
+    <div className="border-border/60 grid gap-6 border-b py-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(260px,310px)] lg:items-center">
+      <div>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl lg:text-5xl">
+          Build, layer by layer.
+        </h1>
+        <p className="text-muted-foreground mt-3 max-w-2xl text-[14px] leading-relaxed sm:text-[15px]">
+          Press play to walk the build. Every instruction adds a layer, mutates the image config,
+          or does both — the stack on the right is what actually ships.
+        </p>
+      </div>
+      {model && (
+        <dl className="border-border/60 bg-card divide-border/50 divide-y overflow-hidden rounded-xl border">
+          {items.map(({ label, value, hint, icon: Icon }) => (
+            <div key={label} className="flex items-center justify-between gap-4 px-4 py-3">
+              <div className="flex min-w-0 items-center gap-3">
+                <Icon className="text-muted-foreground/60 size-3.5 shrink-0" strokeWidth={1.75} />
+                <div className="min-w-0">
+                  <dt className="text-foreground/75 font-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
+                    {label}
+                  </dt>
+                  <dd className="text-muted-foreground mt-0.5 truncate font-mono text-[11px] font-medium">
+                    {hint}
+                  </dd>
+                </div>
+              </div>
+              <dd className="shrink-0 text-[19px] font-medium tracking-tight tabular-nums">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
     </div>
   );
 }
@@ -250,7 +277,7 @@ function StageRail({
                 type="button"
                 onClick={() => onSelect(stage)}
                 className={cn(
-                  "w-full rounded-lg border px-3 py-2.5 text-left transition-colors",
+                  "w-full cursor-pointer rounded-lg border px-3 py-2.5 text-left transition-colors",
                   active
                     ? "border-[#008FE2]/35 bg-[#008FE2]/[0.06]"
                     : "hover:bg-muted/40 border-transparent"
@@ -407,7 +434,7 @@ function BuildTimeline({
             type="button"
             onClick={onTogglePlaying}
             aria-label={playing ? "Pause build" : "Play build"}
-            className="flex size-8 items-center justify-center rounded-md bg-[#008FE2] text-white shadow-[0_6px_18px_-8px_rgba(0,143,226,0.9)] transition-colors hover:bg-[#007fc9]"
+            className="flex size-8 cursor-pointer items-center justify-center rounded-md bg-[#008FE2] text-white shadow-[0_6px_18px_-8px_rgba(0,143,226,0.9)] transition-colors hover:bg-[#007fc9]"
           >
             {playing ? (
               <Pause className="size-3.5 fill-current" />
@@ -449,7 +476,7 @@ function BuildTimeline({
               onClick={() => onSelect(instruction.index)}
               aria-current={state === "active" ? "step" : undefined}
               className={cn(
-                "flex w-full items-start gap-3 border-l-2 px-4 py-2.5 text-left transition-colors",
+                "flex w-full cursor-pointer items-start gap-3 border-l-2 px-4 py-2.5 text-left transition-colors",
                 state === "active" && "border-[#008FE2] bg-[#008FE2]/[0.055]",
                 state === "done" && "border-transparent hover:bg-muted/30",
                 state === "pending" && "border-transparent opacity-60 hover:bg-muted/30"
@@ -549,7 +576,7 @@ function ControlButton({
       title={label}
       disabled={disabled}
       className={cn(
-        "border-border/60 bg-background text-muted-foreground hover:text-foreground inline-flex h-8 items-center justify-center gap-1.5 rounded-md border transition-colors disabled:opacity-35",
+        "border-border/60 bg-background text-muted-foreground hover:text-foreground inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md border transition-colors disabled:cursor-not-allowed disabled:opacity-35",
         wide ? "px-2" : "w-8"
       )}
     >
