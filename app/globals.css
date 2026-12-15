@@ -224,3 +224,80 @@
 .docker-editor ::selection {
   background: color-mix(in oklab, var(--code-keyword) 24%, transparent);
 }
+
+/* 3D visualizer workspace */
+.build-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.build-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.build-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+}
+
+.build-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.build-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.build-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #008fe2 0%,
+    #008fe2 var(--progress, 0%),
+    var(--border) var(--progress, 0%),
+    var(--border) 100%
+  );
+}
+
+.build-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -4.5px;
+  border-radius: 999px;
+  background: #008fe2;
+  border: 2px solid var(--background);
+}
+
+.build-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.build-scrubber::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: #008fe2;
+}
+
+.build-scrubber::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: #008fe2;
+  border: 2px solid var(--background);
+}
+
+.build-scrubber:focus-visible {
+  outline: 2px solid color-mix(in oklab, #008fe2 55%, transparent);
+  outline-offset: 4px;
+  border-radius: 999px;
+}

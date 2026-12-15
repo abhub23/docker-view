@@ -8,14 +8,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 export const metadata: Metadata = {
   title: "Docker Build Visualization",
   description:
-    "A step-by-step look at your Dockerfile: stages, layers, filesystem changes and the final runtime image.",
+    "An interactive 3D walkthrough of your Dockerfile: stages, layers, filesystem changes, metadata and the final runtime image.",
 };
 
 export default function DockerViewPage() {
   return (
     <div className="bg-background relative min-h-dvh overflow-hidden">
       <header className="border-border/60 relative border-b">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
+        <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-semibold">
             <DockerLogo />
             docker view
@@ -37,7 +37,7 @@ export default function DockerViewPage() {
         </div>
       </header>
 
-      <main className="relative mx-auto max-w-7xl px-5 pb-28 sm:px-8 lg:px-10">
+      <main className="relative mx-auto max-w-[1560px] px-4 pb-8 sm:px-6 lg:px-8">
         <DockerVisualizer />
       </main>
     </div>
