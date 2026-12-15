@@ -290,10 +290,7 @@ function BuildIntro({ model }: { model?: DockerfileModel }) {
   return (
     <div className="border-border/60 flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <p className="text-muted-foreground/50 font-mono text-[10px] tracking-[0.18em] uppercase">
-          Dockerfile walkthrough
-        </p>
-        <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
+        <h1 className="mt-5 text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
           See what every line of your Dockerfile builds.
         </h1>
         <p className="text-muted-foreground mt-1.5 max-w-2xl text-[13.5px] leading-relaxed">
@@ -361,8 +358,8 @@ function ViewportHud({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
-      <div className="flex items-start justify-between gap-2 p-3 sm:p-4">
-        <div className="border-border/70 bg-background/85 pointer-events-auto flex min-w-0 max-w-[76%] flex-col gap-1 rounded-xl border px-3 py-2 shadow-sm backdrop-blur-sm sm:max-w-[70%]">
+      <div className="flex flex-wrap items-start justify-between gap-2 p-3 sm:p-4">
+        <div className="border-border/70 bg-background/85 pointer-events-auto flex min-w-0 max-w-full flex-col gap-1 rounded-xl border px-3 py-2 shadow-sm backdrop-blur-sm sm:max-w-[70%]">
           <span className="text-muted-foreground/70 flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.1em] uppercase">
             <span
               className={cn(
@@ -383,7 +380,7 @@ function ViewportHud({
           </p>
         </div>
 
-        <div className="pointer-events-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="pointer-events-auto ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
           {mode === "play" ? (
             <HudButton
               label={isPlaying ? "Pause build" : "Play build"}
@@ -398,11 +395,13 @@ function ViewportHud({
             </HudButton>
           ) : (
             <>
-              <HudButton label="Previous step" onClick={onPrev} disabled={current === 0}>
-                <ChevronLeft className="size-4" strokeWidth={2} />
+              <HudButton label="Previous step" onClick={onPrev} disabled={current === 0} wide>
+                <ChevronLeft className="size-3.5" strokeWidth={2} />
+                <span className="text-[10.5px] font-medium">Prev</span>
               </HudButton>
-              <HudButton label="Next step" onClick={onNext} disabled={current === total - 1}>
-                <ChevronRight className="size-4" strokeWidth={2} />
+              <HudButton label="Next step" onClick={onNext} disabled={current === total - 1} wide>
+                <span className="text-[10.5px] font-medium">Next</span>
+                <ChevronRight className="size-3.5" strokeWidth={2} />
               </HudButton>
             </>
           )}
@@ -456,12 +455,14 @@ function HudButton({
   onClick,
   disabled,
   active,
+  wide,
 }: {
   children: ReactNode;
   label: string;
   onClick: () => void;
   disabled?: boolean;
   active?: boolean;
+  wide?: boolean;
 }) {
   return (
     <button
@@ -471,7 +472,8 @@ function HudButton({
       title={label}
       disabled={disabled}
       className={cn(
-        "pointer-events-auto inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border shadow-sm backdrop-blur-sm transition-colors disabled:cursor-not-allowed disabled:opacity-35",
+        "pointer-events-auto inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-lg border shadow-sm backdrop-blur-sm transition-colors disabled:cursor-not-allowed disabled:opacity-35",
+        wide ? "px-2" : "size-8",
         active
           ? "border-[#008FE2] bg-[#008FE2] text-white hover:bg-[#007fc9]"
           : "border-border/70 bg-background/85 text-muted-foreground hover:text-foreground"
@@ -550,18 +552,18 @@ function PlaybackModeMenu({
                   setOpen(false);
                 }}
                 className={cn(
-                  "flex w-full cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
+                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
                   selected ? "bg-muted/60" : "hover:bg-muted/40"
                 )}
               >
-                <span className="mt-0.5 flex size-3.5 shrink-0 items-center justify-center">
-                  {selected && <Check className="size-3" strokeWidth={2.5} />}
-                </span>
                 <span className="min-w-0">
                   <span className="block text-[11.5px] font-medium">{option.label}</span>
                   <span className="text-muted-foreground/60 block text-[10px]">
                     {option.hint}
                   </span>
+                </span>
+                <span className="flex size-3.5 shrink-0 items-center justify-center">
+                  {selected && <Check className="size-3" strokeWidth={2.5} />}
                 </span>
               </button>
             );
