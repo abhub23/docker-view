@@ -1,8 +1,8 @@
-export function DockerLogo() {
+export function DockerLogo({ className = "size-6" }: { className?: string }) {
   return (
     <svg
       aria-hidden="true"
-      className="size-6 shrink-0 text-[#2496ED]"
+      className={`${className} shrink-0 text-[#2496ED]`}
       fill="currentColor"
       viewBox="0 0 24 24"
       xmlns="http://www.w3.org/2000/svg"

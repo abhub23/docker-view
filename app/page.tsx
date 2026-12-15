@@ -35,7 +35,11 @@ export default function Home() {
             Your Dockerfile stays in your browser.
           </p>
           <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Paste a Dockerfile
+            Paste a{" "}
+            <span className="inline-flex items-center gap-2 align-middle">
+              <span className="text-[#2496ED]">Dockerfile</span>
+              <DockerLogo className="size-[1em]" />
+            </span>
             <br />
             <span>Watch it build.</span>
           </h1>
