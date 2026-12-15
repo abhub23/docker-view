@@ -159,7 +159,7 @@ export function DockerVisualizer() {
     return (
       <div>
         <BuildIntro />
-        <div className="border-border/60 bg-card mt-6 flex min-h-[420px] items-center justify-center rounded-2xl border">
+        <div className="border-border/60 bg-card mt-6 flex min-h-105 items-center justify-center rounded-2xl border">
           <p className="text-muted-foreground/60 text-[12.5px]">Loading…</p>
         </div>
       </div>
@@ -210,7 +210,7 @@ export function DockerVisualizer() {
     <div>
       <BuildIntro model={model} />
 
-      <div className="border-border/60 bg-muted/20 relative isolate mt-4 h-[60vh] max-h-[600px] min-h-[420px] overflow-hidden rounded-2xl border lg:h-[68vh] lg:max-h-[780px] lg:min-h-[520px]">
+      <div className="border-border/60 bg-muted/20 relative isolate mt-4 h-[60vh] max-h-150 min-h-105 overflow-hidden rounded-2xl border lg:h-[68vh] lg:max-h-195 lg:min-h-130">
         <div className="absolute inset-0">
           {step && (
             <BuildScene
@@ -360,7 +360,7 @@ function ViewportHud({
     <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
       <div className="flex flex-wrap items-start justify-between gap-2 p-3 sm:p-4">
         <div className="border-border/70 bg-background/85 pointer-events-auto flex min-w-0 max-w-full flex-col gap-1 rounded-xl border px-3 py-2 shadow-sm backdrop-blur-sm sm:max-w-[70%]">
-          <span className="text-muted-foreground/70 flex items-center gap-1.5 font-mono text-[9.5px] tracking-[0.1em] uppercase">
+          <span className="text-muted-foreground/70 flex items-center gap-1.5 font-mono text-[9.5px] tracking-widest uppercase">
             <span
               className={cn(
                 "size-1.5 shrink-0 rounded-full",
@@ -611,7 +611,7 @@ function StepList({
         </span>
       </div>
 
-      <div ref={listRef} className="build-scroll relative max-h-[280px] min-h-0 flex-1 overflow-y-auto">
+      <div ref={listRef} className="build-scroll relative max-h-70 min-h-0 flex-1 overflow-y-auto">
         {model.stages.map((stage) => {
           const isFinal = stage.index === model.stages.length - 1;
           const stageActive = stage.index === activeStageIndex;
@@ -655,7 +655,7 @@ function StepList({
                     className={cn(
                       "flex w-full cursor-pointer items-center gap-3 border-l-2 px-4 py-2.5 text-left transition-colors",
                       active
-                        ? "border-[#008FE2] bg-[#008FE2]/[0.055]"
+                        ? "border-[#008FE2] bg-[#008FE2]/5.5"
                         : "hover:bg-muted/30 border-transparent"
                     )}
                   >

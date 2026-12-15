@@ -284,7 +284,7 @@ export function DockerInput() {
           <div
             ref={editorRef}
             onClick={focusEditor}
-            className="min-h-[320px] min-w-0 flex-1 cursor-text py-4 pr-4 pl-4 font-mono text-[13px] leading-6"
+            className="min-h-80 min-w-0 flex-1 cursor-text py-4 pr-4 pl-4 font-mono text-[13px] leading-6"
           >
             <label htmlFor="dockerfile-source" className="sr-only">
               Dockerfile source
