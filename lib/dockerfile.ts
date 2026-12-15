@@ -51,6 +51,13 @@ WORKDIR /app
 COPY --from=builder /app/target/release/my-app ./my-app
 CMD ["./my-app"]
 `,
+  php: `FROM php:8.4-apache
+RUN docker-php-ext-install pdo_mysql opcache
+WORKDIR /var/www/html
+COPY . .
+EXPOSE 80
+CMD ["apache2-foreground"]
+`,
   java: `FROM maven:3.9-eclipse-temurin-21 AS builder
 WORKDIR /app
 COPY pom.xml ./

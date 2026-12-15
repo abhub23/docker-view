@@ -221,6 +221,13 @@ export function DockerInput() {
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   className="cursor-pointer justify-between gap-3"
+                  onClick={() => loadExample("php")}
+                >
+                  PHP
+                  <LanguageLogo language="php" />
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="cursor-pointer justify-between gap-3"
                   onClick={() => loadExample("java")}
                 >
                   Java
