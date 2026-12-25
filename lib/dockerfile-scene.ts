@@ -3,21 +3,23 @@ import { type DockerfileModel, type Instruction, type Stage } from "@/lib/docker
 export type SceneTheme = "light" | "dark";
 
 export const SCENE_LAYOUT = {
-  stageSpacing: 6.4,
-  padRadius: 2.45,
-  padHeight: 0.28,
+  stageSpacing: 5.8,
+  padWidth: 4.4,
+  padDepth: 2.95,
+  padHeight: 0.3,
+  padRadius: 0.07,
   baseWidth: 3.3,
   baseDepth: 2.15,
   baseHeight: 0.34,
-  baseCenterY: 0.45,
-  baseTopY: 0.62,
-  layerWidth: 2.85,
-  layerDepth: 1.8,
+  baseCenterY: 0.5,
+  baseTopY: 0.67,
+  layerWidth: 2.9,
+  layerDepth: 1.82,
   layerHeight: 0.22,
   layerGap: 0.06,
-  layerStep: 0.28,
-  firstLayerCenterY: 0.79,
-  configX: 2.05,
+  layerStep: 0.29,
+  firstLayerCenterY: 0.84,
+  configX: 2.0,
 } as const;
 
 export type StageConfigToken = {
@@ -68,6 +70,21 @@ export function stageX(index: number, count: number): number {
 
 export function layerCenterY(order: number): number {
   return SCENE_LAYOUT.firstLayerCenterY + order * SCENE_LAYOUT.layerStep;
+}
+
+/** Height of the stack once every layer of the stage is built. */
+export function fullStageTopY(stage: Stage): number {
+  const layerCount = stage.instructions.filter((instruction) => instruction.layer).length;
+  if (layerCount === 0) return SCENE_LAYOUT.baseTopY;
+  return layerCenterY(layerCount - 1) + SCENE_LAYOUT.layerHeight / 2;
+}
+
+export function stageCompletion(stage: Stage, currentInstructionIndex: number): number {
+  if (stage.instructions.length === 0) return 0;
+  const done = stage.instructions.filter(
+    (instruction) => instruction.index <= currentInstructionIndex
+  ).length;
+  return done / stage.instructions.length;
 }
 
 export function computeStageFrame(
@@ -184,10 +201,13 @@ export function resolveCopySourceStage(
 export type ScenePalette = {
   theme: SceneTheme;
   bg: string;
+  bgTop: string;
+  bgBottom: string;
   floor: string;
   grid: string;
   gridStrong: string;
   pad: string;
+  padTop: string;
   base: string;
   layer: string;
   edge: string;
@@ -198,44 +218,53 @@ export type ScenePalette = {
   line: string;
   caption: string;
   label: string;
+  shadow: string;
 };
 
 const PALETTES: Record<SceneTheme, ScenePalette> = {
   dark: {
     theme: "dark",
-    bg: "#0e0f11",
-    floor: "#121316",
-    grid: "#1c1e22",
-    gridStrong: "#292c31",
-    pad: "#1a1c20",
-    base: "#4b5058",
-    layer: "#626872",
+    bg: "#0b0c0e",
+    bgTop: "#1a1e24",
+    bgBottom: "#08090b",
+    floor: "#111419",
+    grid: "#39414e",
+    gridStrong: "#5d697b",
+    pad: "#20242a",
+    padTop: "#292e36",
+    base: "#41474f",
+    layer: "#5a616c",
     edge: "#d4d4d8",
     active: "#0b93e8",
-    activeEdge: "#8ecdf7",
-    pin: "#7c828c",
-    rail: "#3a3e45",
-    line: "#6b7280",
-    caption: "#9ca3af",
-    label: "#f4f4f5",
+    activeEdge: "#9ad4f8",
+    pin: "#8a9099",
+    rail: "#7b8696",
+    line: "#7d8592",
+    caption: "#aab1bb",
+    label: "#f7f8f9",
+    shadow: "#000000",
   },
   light: {
     theme: "light",
-    bg: "#f5f5f6",
-    floor: "#efeff1",
-    grid: "#e1e2e5",
-    gridStrong: "#cfd1d5",
-    pad: "#e8e8eb",
-    base: "#9b9ea5",
-    layer: "#c4c7cd",
+    bg: "#f4f5f7",
+    bgTop: "#ffffff",
+    bgBottom: "#e7e9ed",
+    floor: "#f2f4f7",
+    grid: "#d9dee6",
+    gridStrong: "#b7bfcc",
+    pad: "#dde0e6",
+    padTop: "#e7eaee",
+    base: "#8b9099",
+    layer: "#b3b8c1",
     edge: "#3f3f46",
     active: "#008fe2",
-    activeEdge: "#005f96",
-    pin: "#a1a1aa",
-    rail: "#c7c9ce",
-    line: "#a1a1aa",
-    caption: "#71717a",
-    label: "#18181b",
+    activeEdge: "#00629b",
+    pin: "#98a0a9",
+    rail: "#9aa3b0",
+    line: "#98a0a9",
+    caption: "#666d78",
+    label: "#141518",
+    shadow: "#1f2733",
   },
 };
 
