@@ -98,6 +98,10 @@ export function DockerVisualizer() {
     setPlaying(true);
   }, [isPlaying, current, total]);
 
+  const cycleSpeed = useCallback(() => {
+    setSpeed((value) => (value === 1 ? 2 : value === 2 ? 0.5 : 1));
+  }, []);
+
   useEffect(() => {
     if (!model || !source?.trim()) return;
     const handler = (event: KeyboardEvent) => {
@@ -198,7 +202,7 @@ export function DockerVisualizer() {
           onPrev={goPrev}
           onNext={goNext}
           onTogglePlaying={togglePlaying}
-          onSpeedChange={setSpeed}
+          onCycleSpeed={cycleSpeed}
           onResetView={() => setResetSignal((value) => value + 1)}
         />
       )}
@@ -229,7 +233,7 @@ function BuildWorkspace({
   onPrev,
   onNext,
   onTogglePlaying,
-  onSpeedChange,
+  onCycleSpeed,
   onResetView,
 }: {
   model: DockerfileModel;
@@ -243,7 +247,7 @@ function BuildWorkspace({
   onPrev: () => void;
   onNext: () => void;
   onTogglePlaying: () => void;
-  onSpeedChange: (speed: number) => void;
+  onCycleSpeed: () => void;
   onResetView: () => void;
 }) {
   const step = model.instructions[current] ?? model.instructions[0];
@@ -284,7 +288,7 @@ function BuildWorkspace({
             onTogglePlaying={onTogglePlaying}
             onPrev={onPrev}
             onNext={onNext}
-            onSpeedChange={onSpeedChange}
+            onCycleSpeed={onCycleSpeed}
             onResetView={onResetView}
           />
         </div>
