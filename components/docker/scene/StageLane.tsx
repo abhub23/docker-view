@@ -388,7 +388,6 @@ export const StageLane = memo(function StageLane({
   const stageName = stage.alias ?? (frame.isFinal ? "final image" : "build stage");
   const shortStageName = stageName.length > 20 ? `${stageName.slice(0, 19)}…` : stageName;
   const stageLabel = `Stage ${stage.index + 1} · ${shortStageName}`;
-  const showLayerLabels = active && !compact;
 
   const completion = stageCompletion(stage, current);
   const barWidth = 2.4;
@@ -497,7 +496,11 @@ export const StageLane = memo(function StageLane({
               ? palette.active
               : keywordColor(fromInstruction.keyword, theme)
           }
-          label={showLayerLabels ? truncateLabel(fromInstruction.title, 24) : undefined}
+          label={
+            fromInstruction.index === current && !compact
+              ? truncateLabel(fromInstruction.title, 24)
+              : undefined
+          }
           labelColor={theme === "light" ? "#ffffff" : palette.label}
           active={fromInstruction.index === current}
           dimmed={archived}
@@ -520,7 +523,9 @@ export const StageLane = memo(function StageLane({
             depth={layerDepth}
             radius={0.055}
             color={isActive ? palette.active : keywordColor(layer.instruction.keyword, theme)}
-            label={showLayerLabels ? truncateLabel(layer.instruction.title, 24) : undefined}
+            label={
+              isActive && !compact ? truncateLabel(layer.instruction.title, 24) : undefined
+            }
             labelColor={isActive ? activeLabel : palette.label}
             active={isActive}
             dimmed={archived}
