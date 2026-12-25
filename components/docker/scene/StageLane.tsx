@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { useFrame, type ThreeEvent } from "@react-three/fiber";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
 import { Line, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { type Instruction, type Stage } from "@/lib/dockerfile";
@@ -17,6 +17,7 @@ import {
   type StageFrame,
 } from "@/lib/dockerfile-scene";
 import { radialGlowTexture } from "./Glow";
+import { SceneCaption } from "./Label";
 
 const {
   padHeight,
@@ -78,6 +79,8 @@ function Slab({
   depth,
   radius,
   color,
+  label,
+  labelColor,
   active,
   dimmed,
   palette,
@@ -93,6 +96,8 @@ function Slab({
   depth: number;
   radius: number;
   color: string;
+  label?: string;
+  labelColor: string;
   active: boolean;
   dimmed: boolean;
   palette: ScenePalette;
@@ -122,7 +127,7 @@ function Slab({
 
   const surface = useMemo(() => {
     const base = new THREE.Color(color);
-    if (dimmed) base.lerp(new THREE.Color(palette.pad), theme === "light" ? 0.42 : 0.55);
+    if (dimmed) base.lerp(new THREE.Color(palette.pad), theme === "light" ? 0.38 : 0.52);
     return base;
   }, [color, dimmed, palette.pad, theme]);
 
@@ -141,7 +146,7 @@ function Slab({
     if (material) {
       material.color.lerp(surface, 1 - Math.exp(-step * 10));
       material.roughness +=
-        ((active ? 0.42 : 0.58) - material.roughness) * (1 - Math.exp(-step * 10));
+        ((active ? 0.36 : 0.46) - material.roughness) * (1 - Math.exp(-step * 10));
       const target = active ? 0.22 : hovered ? 0.1 : 0;
       material.emissiveIntensity += (target - material.emissiveIntensity) * (1 - Math.exp(-step * 10));
     }
@@ -190,11 +195,23 @@ function Slab({
           color={`#${surface.getHexString()}`}
           emissive={active ? palette.active : color}
           emissiveIntensity={0}
-          roughness={active ? 0.42 : 0.58}
-          metalness={0.06}
-          envMapIntensity={0.5}
+          roughness={active ? 0.36 : 0.46}
+          metalness={0.18}
+          envMapIntensity={dimmed ? 0.45 : 1.0}
         />
       </RoundedBox>
+
+      {label && (
+        <SceneCaption
+          text={label}
+          color={labelColor}
+          position={[0, 0, depth / 2 + 0.012]}
+          worldHeight={Math.min(0.26, height * 0.72)}
+          maxWidth={width * 0.86}
+          opacity={active ? 0.98 : 0.88}
+          renderOrder={9}
+        />
+      )}
     </group>
   );
 }
@@ -307,9 +324,9 @@ function SettingPeg({
           color={`#${surface.getHexString()}`}
           emissive={active ? palette.active : keywordColor(instruction.keyword, theme)}
           emissiveIntensity={0}
-          roughness={0.4}
-          metalness={0.08}
-          envMapIntensity={0.5}
+          roughness={0.3}
+          metalness={0.2}
+          envMapIntensity={0.9}
         />
       </RoundedBox>
     </group>
@@ -372,6 +389,7 @@ export const StageLane = memo(function StageLane({
   onHover,
 }: StageLaneProps) {
   const { hovered: padHovered, bind: padBind } = useHoverCursor();
+  const compact = useThree((state) => state.size.width < 520);
   const archived = frame.status === "complete" && !frame.isFinal;
   const queued = frame.status === "queued";
   const active = frame.status === "active";
@@ -380,6 +398,8 @@ export const StageLane = memo(function StageLane({
   const rail = configRailLayout(frame.configTokens.length, frame.topY);
   const completion = stageCompletion(stage, current);
   const barWidth = 2.2;
+  const showLayerLabels = active && !compact;
+  const activeLabel = theme === "light" ? "#ffffff" : palette.label;
 
   return (
     <group position={[x, 0, 0]}>
@@ -387,7 +407,7 @@ export const StageLane = memo(function StageLane({
 
       <RoundedBox
         args={[padWidth, padHeight, padDepth]}
-        radius={padRadius}
+        radius={Math.min(padRadius, padHeight / 2 - 0.01)}
         smoothness={4}
         position={[0, padHeight / 2, 0]}
         castShadow
@@ -400,29 +420,29 @@ export const StageLane = memo(function StageLane({
       >
         <meshStandardMaterial
           color={palette.pad}
-          roughness={0.62}
-          metalness={0.08}
-          envMapIntensity={0.5}
+          roughness={0.42}
+          metalness={0.32}
+          envMapIntensity={0.8}
           transparent
-          opacity={queued ? 0.7 : padHovered ? 1 : 0.96}
+          opacity={queued ? 0.72 : padHovered ? 1 : 0.96}
         />
       </RoundedBox>
 
       <RoundedBox
-        args={[padWidth - 0.24, 0.04, padDepth - 0.24]}
-        radius={0.08}
+        args={[padWidth - 0.24, 0.03, padDepth - 0.24]}
+        radius={0.014}
         smoothness={3}
-        position={[0, padHeight + 0.01, 0]}
+        position={[0, padHeight - 0.005, 0]}
         raycast={() => null}
         receiveShadow
       >
         <meshStandardMaterial
           color={palette.padTop}
-          roughness={0.55}
-          metalness={0.08}
-          envMapIntensity={0.45}
+          roughness={0.36}
+          metalness={0.28}
+          envMapIntensity={0.72}
           transparent
-          opacity={queued ? 0.55 : 1}
+          opacity={queued ? 0.6 : 1}
         />
       </RoundedBox>
 
@@ -464,6 +484,10 @@ export const StageLane = memo(function StageLane({
               ? palette.active
               : keywordColor(fromInstruction.keyword, theme)
           }
+          label={
+            showLayerLabels ? truncateLabel(fromInstruction.title, 32) : undefined
+          }
+          labelColor={theme === "light" ? "#ffffff" : palette.label}
           active={fromInstruction.index === current}
           dimmed={archived}
           palette={palette}
@@ -487,6 +511,8 @@ export const StageLane = memo(function StageLane({
             depth={layerDepth}
             radius={0.06}
             color={isActive ? palette.active : keywordColor(layer.instruction.keyword, theme)}
+            label={showLayerLabels ? truncateLabel(layer.instruction.title, 32) : undefined}
+            labelColor={isActive ? activeLabel : palette.label}
             active={isActive}
             dimmed={archived}
             palette={palette}
