@@ -9,7 +9,7 @@ import { SCENE_LAYOUT } from "@/lib/dockerfile-scene";
 
 const FOV = 38;
 /** Slightly elevated three-quarter view, normalized. */
-const VIEW_DIRECTION = new THREE.Vector3(0, 0.42, 1).normalize();
+const VIEW_DIRECTION = new THREE.Vector3(0, 0.5, 1).normalize();
 const MIN_DISTANCE = 6.5;
 const MAX_DISTANCE = 32;
 const HEIGHT_REFIT_THRESHOLD = 1.15;

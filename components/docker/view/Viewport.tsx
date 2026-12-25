@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,8 +12,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { DockerfileModel, Stage } from "@/lib/dockerfile";
-import type { SceneTheme } from "@/lib/dockerfile-scene";
+import { formatSize, type DockerfileModel, type Stage } from "@/lib/dockerfile";
+import { keywordColor, type SceneHover, type SceneTheme } from "@/lib/dockerfile-scene";
 
 const BuildScene = dynamic(() => import("@/components/docker/scene/BuildScene"), {
   ssr: false,
@@ -66,6 +66,9 @@ export function Viewport({
   const finalReady = isFinalStage && atEnd;
   const stageName = stage.alias ?? (isFinalStage ? "final image" : "build stage");
   const playLabel = isPlaying ? "Pause build" : atEnd ? "Replay build" : "Play build";
+  const [hover, setHover] = useState<SceneHover | null>(null);
+  const labelRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
 
   return (
     <section
@@ -88,6 +91,10 @@ export function Viewport({
           theme={theme}
           resetSignal={resetSignal}
           onSelectStep={onSelectStep}
+          onHover={setHover}
+          labelRefs={labelRefs}
+          tooltipRef={tooltipRef}
+          tooltipAnchor={hover?.anchor ?? null}
         />
       </div>
       <div
@@ -99,6 +106,66 @@ export function Viewport({
               : "radial-gradient(125% 100% at 50% 45%, transparent 60%, rgba(15,23,42,0.07) 100%)",
         }}
       />
+
+      <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+        {model.stages.map((stageItem, index) => {
+          const stageItemName =
+            stageItem.alias ??
+            (index === model.stages.length - 1 ? "final image" : "build stage");
+          const stageActive = stageItem.index === stage.index;
+          return (
+            <div
+              key={stageItem.index}
+              ref={(el) => {
+                labelRefs.current[index] = el;
+              }}
+              style={{ opacity: 0 }}
+              className={cn(
+                "absolute top-0 left-0 hidden items-center gap-1.5 rounded-full border px-2.5 py-1 whitespace-nowrap shadow-sm backdrop-blur-md transition-colors sm:flex",
+                stageActive
+                  ? "border-[#008FE2]/45 bg-background/90 text-foreground"
+                  : "border-border/60 bg-background/75 text-muted-foreground"
+              )}
+            >
+              <span
+                className={cn(
+                  "size-1.5 rounded-full",
+                  stageActive ? "bg-[#008FE2]" : "bg-muted-foreground/40"
+                )}
+              />
+              <span className="font-mono text-[9.5px] font-medium tracking-wider uppercase">
+                Stage {stageItem.index + 1}
+              </span>
+              <span className="text-[10.5px] font-medium">{stageItemName}</span>
+            </div>
+          );
+        })}
+
+        {hover && (
+          <div
+            ref={tooltipRef}
+            style={{ opacity: 0 }}
+            className="border-border/60 bg-background/95 absolute top-0 left-0 flex w-max max-w-[220px] flex-col gap-1 rounded-lg border px-2.5 py-1.5 shadow-lg backdrop-blur-md"
+          >
+            <div className="flex items-center gap-2">
+              <span
+                className="font-mono text-[9px] font-semibold tracking-[0.08em]"
+                style={{ color: keywordColor(hover.keyword, theme) }}
+              >
+                {hover.keyword}
+              </span>
+              {hover.showSize && (
+                <span className="text-muted-foreground ml-auto font-mono text-[9px]">
+                  +{formatSize(hover.sizeMb)}
+                </span>
+              )}
+            </div>
+            <span className="text-foreground text-[11px] leading-snug font-medium">
+              {hover.title}
+            </span>
+          </div>
+        )}
+      </div>
 
       <div className="pointer-events-none absolute top-3 left-3 z-10 flex max-w-[calc(100%-8rem)] items-center gap-2 rounded-full border border-border/60 bg-background/80 px-3 py-1.5 shadow-sm backdrop-blur-md">
         <span

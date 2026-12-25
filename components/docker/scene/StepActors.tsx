@@ -20,8 +20,8 @@ function buildCurve(start: Vec3, end: Vec3): THREE.QuadraticBezierCurve3 {
   const endVector = new THREE.Vector3(...end);
   const control = new THREE.Vector3(
     (startVector.x + endVector.x) / 2,
-    Math.max(startVector.y, endVector.y) + 0.95,
-    0.55
+    Math.max(startVector.y, endVector.y) + 0.9,
+    0.45
   );
   return new THREE.QuadraticBezierCurve3(startVector, control, endVector);
 }
@@ -48,6 +48,30 @@ function FlowPulse({ curve, color }: { curve: THREE.QuadraticBezierCurve3; color
   );
 }
 
+function ArrowHead({
+  curve,
+  color,
+  opacity,
+}: {
+  curve: THREE.QuadraticBezierCurve3;
+  color: string;
+  opacity: number;
+}) {
+  const { position, quaternion } = useMemo(() => {
+    const end = curve.getPoint(1);
+    const tangent = curve.getTangent(1).normalize();
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+    return { position: end.clone().addScaledVector(tangent, -0.08), quaternion: q };
+  }, [curve]);
+
+  return (
+    <mesh position={position} quaternion={quaternion} raycast={() => null}>
+      <coneGeometry args={[0.07, 0.18, 16]} />
+      <meshBasicMaterial color={color} transparent opacity={opacity} toneMapped={false} />
+    </mesh>
+  );
+}
+
 function StaticLink({
   start,
   end,
@@ -69,11 +93,12 @@ function StaticLink({
       <Line
         points={points}
         color={color}
-        lineWidth={active ? 1.8 : 1.05}
+        lineWidth={active ? 1.8 : 1.1}
         transparent
         opacity={opacity}
         depthWrite={false}
       />
+      <ArrowHead curve={curve} color={color} opacity={active ? 0.95 : 0.35} />
       {active && <FlowPulse curve={curve} color={color} />}
     </>
   );

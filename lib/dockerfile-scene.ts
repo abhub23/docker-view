@@ -2,24 +2,32 @@ import { type DockerfileModel, type Instruction, type Stage } from "@/lib/docker
 
 export type SceneTheme = "light" | "dark";
 
+export type SceneHover = {
+  keyword: string;
+  title: string;
+  sizeMb: number;
+  showSize: boolean;
+  anchor: [number, number, number];
+};
+
 export const SCENE_LAYOUT = {
-  stageSpacing: 5.8,
-  padWidth: 4.4,
-  padDepth: 2.95,
-  padHeight: 0.3,
-  padRadius: 0.07,
-  baseWidth: 3.3,
-  baseDepth: 2.15,
+  stageSpacing: 4.8,
+  padWidth: 3.6,
+  padDepth: 2.5,
+  padHeight: 0.18,
+  padRadius: 0.12,
+  baseWidth: 3.0,
+  baseDepth: 1.9,
   baseHeight: 0.34,
-  baseCenterY: 0.5,
-  baseTopY: 0.67,
-  layerWidth: 2.9,
-  layerDepth: 1.82,
+  baseCenterY: 0.35,
+  baseTopY: 0.52,
+  layerWidth: 2.8,
+  layerDepth: 1.7,
   layerHeight: 0.22,
   layerGap: 0.06,
-  layerStep: 0.29,
-  firstLayerCenterY: 0.84,
-  configX: 2.0,
+  layerStep: 0.28,
+  firstLayerCenterY: 0.69,
+  configX: 1.95,
 } as const;
 
 export type StageConfigToken = {
@@ -230,15 +238,15 @@ const PALETTES: Record<SceneTheme, ScenePalette> = {
     floor: "#111419",
     grid: "#39414e",
     gridStrong: "#5d697b",
-    pad: "#20242a",
-    padTop: "#292e36",
-    base: "#41474f",
-    layer: "#5a616c",
+    pad: "#1b1f25",
+    padTop: "#252a32",
+    base: "#4a515b",
+    layer: "#5f6772",
     edge: "#d4d4d8",
     active: "#0b93e8",
     activeEdge: "#9ad4f8",
     pin: "#8a9099",
-    rail: "#7b8696",
+    rail: "#4d5765",
     line: "#7d8592",
     caption: "#aab1bb",
     label: "#f7f8f9",
@@ -252,15 +260,15 @@ const PALETTES: Record<SceneTheme, ScenePalette> = {
     floor: "#f2f4f7",
     grid: "#d9dee6",
     gridStrong: "#b7bfcc",
-    pad: "#dde0e6",
-    padTop: "#e7eaee",
+    pad: "#e2e5ea",
+    padTop: "#eef0f3",
     base: "#8b9099",
     layer: "#b3b8c1",
     edge: "#3f3f46",
     active: "#008fe2",
     activeEdge: "#00629b",
     pin: "#98a0a9",
-    rail: "#9aa3b0",
+    rail: "#b3bac5",
     line: "#98a0a9",
     caption: "#666d78",
     label: "#141518",
