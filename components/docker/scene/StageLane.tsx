@@ -16,7 +16,7 @@ import {
   type StageFrame,
 } from "@/lib/dockerfile-scene";
 import { SceneCaption } from "./Label";
-import { GlowSprite } from "./Glow";
+import { radialGlowTexture } from "./Glow";
 
 const {
   padHeight,
@@ -149,6 +149,9 @@ function StepTooltip({
   );
 }
 
+const SLAB_REVEAL_DURATION = 0.36;
+const SLAB_REVEAL_OFFSET = 0.22;
+
 function Slab({
   instruction,
   y,
@@ -183,43 +186,62 @@ function Slab({
   const { hovered, bind } = useHoverCursor();
   const groupRef = useRef<THREE.Group>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
+  const glowRef = useRef<THREE.SpriteMaterial>(null);
   const progressRef = useRef(0);
   const liftRef = useRef(0);
+  const glowMap = useMemo(() => radialGlowTexture(), []);
 
   const surface = useMemo(() => {
     const base = new THREE.Color(color);
     if (dimmed) base.lerp(new THREE.Color(palette.pad), theme === "light" ? 0.38 : 0.52);
-    return `#${base.getHexString()}`;
+    return base;
   }, [color, dimmed, palette.pad, theme]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const step = Math.min(delta, 0.05);
-    progressRef.current = Math.min(1, progressRef.current + step / 0.45);
+    progressRef.current = Math.min(1, progressRef.current + step / SLAB_REVEAL_DURATION);
     const eased = 1 - Math.pow(1 - progressRef.current, 3);
     liftRef.current += ((hovered ? 1 : 0) - liftRef.current) * (1 - Math.exp(-step * 14));
 
     const group = groupRef.current;
     if (!group) return;
-    group.position.y = y + (1 - eased) * 0.7 + liftRef.current * 0.06;
-    group.scale.setScalar((0.94 + 0.06 * eased) * (1 + liftRef.current * 0.014));
+    group.position.y = y + (1 - eased) * SLAB_REVEAL_OFFSET + liftRef.current * 0.04;
+    group.scale.setScalar((0.97 + 0.03 * eased) * (1 + liftRef.current * 0.01));
 
     const material = materialRef.current;
-    if (!material) return;
-    const pulse = 0.15 + Math.sin(state.clock.elapsedTime * 2.4) * 0.045;
-    const target = active ? pulse : hovered ? 0.16 : 0;
-    material.emissiveIntensity += (target - material.emissiveIntensity) * (1 - Math.exp(-step * 12));
+    if (material) {
+      material.color.lerp(surface, 1 - Math.exp(-step * 10));
+      material.roughness += ((active ? 0.36 : 0.46) - material.roughness) * (1 - Math.exp(-step * 10));
+      const target = active ? 0.26 : hovered ? 0.12 : 0;
+      material.emissiveIntensity += (target - material.emissiveIntensity) * (1 - Math.exp(-step * 10));
+    }
+
+    const glow = glowRef.current;
+    if (glow) {
+      const target = active ? 0.26 : 0;
+      glow.opacity += (target - glow.opacity) * (1 - Math.exp(-step * 8));
+    }
   });
 
   return (
-    <group ref={groupRef} position={[0, y + 0.7, 0]}>
-      {active && (
-        <GlowSprite
+    <group ref={groupRef} position={[0, y + SLAB_REVEAL_OFFSET, 0]}>
+      <sprite
+        position={[0, 0, -depth / 2 - 0.06]}
+        scale={[width * 2.0, height * 9, 1]}
+        renderOrder={4}
+        raycast={() => null}
+      >
+        <spriteMaterial
+          ref={glowRef}
+          map={glowMap}
           color={palette.active}
-          size={[width * 2.0, height * 9]}
-          opacity={0.3}
-          position={[0, 0, -depth / 2 - 0.06]}
+          transparent
+          opacity={0}
+          depthWrite={false}
+          toneMapped={false}
+          blending={THREE.AdditiveBlending}
         />
-      )}
+      </sprite>
 
       <RoundedBox
         args={[width, height, depth]}
@@ -235,7 +257,7 @@ function Slab({
       >
         <meshStandardMaterial
           ref={materialRef}
-          color={surface}
+          color={`#${surface.getHexString()}`}
           emissive={active ? palette.active : color}
           emissiveIntensity={0}
           roughness={active ? 0.36 : 0.46}
@@ -270,6 +292,9 @@ function Slab({
   );
 }
 
+const PEG_REVEAL_DURATION = 0.26;
+const PEG_REVEAL_OFFSET = 0.16;
+
 function SettingPeg({
   token,
   y,
@@ -291,7 +316,7 @@ function SettingPeg({
   const { instruction } = token;
   const groupRef = useRef<THREE.Group>(null);
   const materialRef = useRef<THREE.MeshStandardMaterial>(null);
-  const currentY = useRef(y + 0.25);
+  const currentY = useRef(y + PEG_REVEAL_OFFSET);
   const progressRef = useRef(0);
 
   const surface = useMemo(() => {
@@ -299,28 +324,28 @@ function SettingPeg({
       active ? palette.active : keywordColor(instruction.keyword, theme)
     );
     if (dimmed) base.lerp(new THREE.Color(palette.pad), 0.45);
-    return `#${base.getHexString()}`;
+    return base;
   }, [active, dimmed, instruction.keyword, palette, theme]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     const step = Math.min(delta, 0.05);
-    progressRef.current = Math.min(1, progressRef.current + step / 0.3);
+    progressRef.current = Math.min(1, progressRef.current + step / PEG_REVEAL_DURATION);
     const eased = 1 - Math.pow(1 - progressRef.current, 3);
     const group = groupRef.current;
     if (!group) return;
     currentY.current += (y - currentY.current) * (1 - Math.exp(-step * 12));
-    group.position.y = currentY.current + (1 - eased) * 0.25;
-    const pulse = active ? 1 + Math.sin(state.clock.elapsedTime * 3) * 0.08 : 1;
-    group.scale.setScalar((0.4 + 0.6 * eased) * pulse * (hovered ? 1.12 : 1));
+    group.position.y = currentY.current + (1 - eased) * PEG_REVEAL_OFFSET;
+    group.scale.setScalar((0.55 + 0.45 * eased) * (hovered ? 1.08 : 1));
 
     const material = materialRef.current;
     if (!material) return;
-    const target = active ? 0.55 : hovered ? 0.28 : 0;
-    material.emissiveIntensity += (target - material.emissiveIntensity) * (1 - Math.exp(-step * 12));
+    material.color.lerp(surface, 1 - Math.exp(-step * 10));
+    const target = active ? 0.45 : hovered ? 0.22 : 0;
+    material.emissiveIntensity += (target - material.emissiveIntensity) * (1 - Math.exp(-step * 10));
   });
 
   return (
-    <group ref={groupRef} position={[configX, y + 0.25, 0.1]}>
+    <group ref={groupRef} position={[configX, y + PEG_REVEAL_OFFSET, 0.1]}>
       <RoundedBox
         args={[0.2, 0.2, 0.2]}
         radius={0.055}
@@ -334,7 +359,7 @@ function SettingPeg({
       >
         <meshStandardMaterial
           ref={materialRef}
-          color={surface}
+          color={`#${surface.getHexString()}`}
           emissive={active ? palette.active : keywordColor(instruction.keyword, theme)}
           emissiveIntensity={0}
           roughness={0.3}
@@ -355,6 +380,37 @@ function SettingPeg({
         />
       )}
     </group>
+  );
+}
+
+function PadGlow({ active, palette }: { active: boolean; palette: ScenePalette }) {
+  const materialRef = useRef<THREE.MeshBasicMaterial>(null);
+
+  useFrame((_, delta) => {
+    const material = materialRef.current;
+    if (!material) return;
+    const step = Math.min(delta, 0.05);
+    const target = active ? 0.32 : 0;
+    material.opacity += (target - material.opacity) * (1 - Math.exp(-step * 10));
+  });
+
+  return (
+    <RoundedBox
+      args={[padWidth + 0.08, 0.05, padDepth + 0.08]}
+      radius={0.045}
+      smoothness={2}
+      position={[0, 0.02, 0]}
+      raycast={() => null}
+    >
+      <meshBasicMaterial
+        ref={materialRef}
+        color={palette.active}
+        transparent
+        opacity={0}
+        toneMapped={false}
+        depthWrite={false}
+      />
+    </RoundedBox>
   );
 }
 
@@ -388,7 +444,6 @@ export const StageLane = memo(function StageLane({
   const stageName = stage.alias ?? (frame.isFinal ? "final image" : "build stage");
   const shortStageName = stageName.length > 20 ? `${stageName.slice(0, 19)}…` : stageName;
   const stageLabel = `Stage ${stage.index + 1} · ${shortStageName}`;
-  const showLayerLabels = active && !compact;
 
   const completion = stageCompletion(stage, current);
   const barWidth = 2.4;
@@ -396,17 +451,7 @@ export const StageLane = memo(function StageLane({
 
   return (
     <group position={[x, 0, 0]}>
-      {active && (
-        <RoundedBox
-          args={[padWidth + 0.08, 0.05, padDepth + 0.08]}
-          radius={0.045}
-          smoothness={2}
-          position={[0, 0.02, 0]}
-          raycast={() => null}
-        >
-          <meshBasicMaterial color={palette.active} transparent opacity={0.32} toneMapped={false} />
-        </RoundedBox>
-      )}
+      <PadGlow active={active} palette={palette} />
 
       <RoundedBox
         args={[padWidth, padHeight, padDepth]}
@@ -497,7 +542,11 @@ export const StageLane = memo(function StageLane({
               ? palette.active
               : keywordColor(fromInstruction.keyword, theme)
           }
-          label={showLayerLabels ? truncateLabel(fromInstruction.title, 24) : undefined}
+          label={
+            fromInstruction.index === current && !compact
+              ? truncateLabel(fromInstruction.title, 24)
+              : undefined
+          }
           labelColor={theme === "light" ? "#ffffff" : palette.label}
           active={fromInstruction.index === current}
           dimmed={archived}
@@ -520,7 +569,9 @@ export const StageLane = memo(function StageLane({
             depth={layerDepth}
             radius={0.055}
             color={isActive ? palette.active : keywordColor(layer.instruction.keyword, theme)}
-            label={showLayerLabels ? truncateLabel(layer.instruction.title, 24) : undefined}
+            label={
+              isActive && !compact ? truncateLabel(layer.instruction.title, 24) : undefined
+            }
             labelColor={isActive ? activeLabel : palette.label}
             active={isActive}
             dimmed={archived}

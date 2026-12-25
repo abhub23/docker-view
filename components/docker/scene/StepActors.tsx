@@ -32,14 +32,14 @@ function FlowPulse({ curve, color }: { curve: THREE.QuadraticBezierCurve3; color
   useFrame(({ clock }) => {
     const group = groupRef.current;
     if (!group) return;
-    const t = (clock.elapsedTime * 0.45) % 1;
+    const t = (clock.elapsedTime * 0.3) % 1;
     curve.getPoint(t, group.position);
-    group.scale.setScalar(0.85 + Math.sin(t * Math.PI) * 0.25);
+    group.scale.setScalar(0.9 + Math.sin(t * Math.PI) * 0.16);
   });
 
   return (
     <group ref={groupRef} raycast={() => null}>
-      <GlowSprite color={color} size={0.85} opacity={0.8} renderOrder={6} />
+      <GlowSprite color={color} size={0.85} opacity={0.65} renderOrder={6} />
       <mesh raycast={() => null}>
         <sphereGeometry args={[0.045, 12, 12]} />
         <meshBasicMaterial color="#ffffff" toneMapped={false} />
